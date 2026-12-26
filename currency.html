@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Convertly is a fast, free currency and unit converter with up-to-date exchange rates for 150+ currencies across 200+ countries and territories.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#171b35">
+  <title>Convertly – Currency &amp; Unit Converter</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236658e8'/%3E%3Cpath d='M18 24h28m0 0-8-8m8 8-8 8M46 40H18m0 0 8-8m-8 8 8 8' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <!-- Apply the saved (or system) theme before first paint to avoid a flash. -->
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("convertlyTheme");
+        if (theme !== "dark" && theme !== "light") {
+          theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-bs-theme", theme);
+      } catch (e) { /* storage unavailable: keep the default theme */ }
+    })();
+  </script>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ---------- Design tokens ---------- */
+    :root {
+      --bg: #f5f7fc;
+      --surface: #ffffff;
+      --surface-2: #fafaff;
+      --field-bg: #ffffff;
+      --text: #18223a;
+      --muted: #5f6b82;
+      --line: #e4e8f2;
+      --primary: #6658e8;
+      --primary-ink: #5145cb;
+      --primary-soft: #f0efff;
+      --result-bg: #f4f3ff;
+      --result-line: #e0ddff;
+      --ring: rgba(102, 88, 232, .28);
+      --btn-bg: #6658e8;
+      --btn-bg-hover: #5648d6;
+      --shadow: 0 22px 65px rgba(37, 48, 89, .10);
+      --hero-glow: #e9e8ff;
+      --ok-bg: #e6f6ee;   --ok-ink: #1b6e46;   --ok-dot: #27b777;
+      --warn-bg: #fff4de; --warn-ink: #8a5a00; --warn-dot: #e59a00;
+      --err-bg: #fdeceb;  --err-ink: #a12a22;  --err-dot: #e0463c;
+    }
+    :root[data-bs-theme="dark"] {
+      --bg: #101426;
+      --surface: #1a2035;
+      --surface-2: #171d31;
+      --field-bg: #141a2d;
+      --text: #eef1ff;
+      --muted: #a0abc2;
+      --line: #303952;
+      --primary: #9b91ff;
+      --primary-ink: #c2bcff;
+      --primary-soft: #302d56;
+      --result-bg: #29264b;
+      --result-line: #403b70;
+      --ring: rgba(155, 145, 255, .35);
+      --shadow: 0 22px 65px rgba(0, 0, 0, .35);
+      --hero-glow: #25234a;
+      --ok-bg: #123325;   --ok-ink: #7fdcae;
+      --warn-bg: #3a2c0c; --warn-ink: #f2c46d;
+      --err-bg: #3b1816;  --err-ink: #ff9d95;
+    }
+
+    /* ---------- Base ---------- */
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    main { flex: 1; }
+    :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+    /* ---------- Navigation ---------- */
+    .app-nav { background: #171b35; }
+    .navbar-brand { font-size: 1.35rem; letter-spacing: -.7px; color: #fff; }
+    .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: #7165f1; color: #fff; }
+    .nav-caption { color: #b7bdd2; font-size: .8rem; }
+    .theme-toggle { color: #fff; border: 1px solid #50567a; border-radius: 11px; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; background: transparent; }
+    .theme-toggle:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+    .live-clock { display: inline-flex; align-items: center; gap: 10px; color: #d9dcf2; font-size: .82rem; font-weight: 600; line-height: 1; padding: 9px 13px; border: 1px solid #50567a; border-radius: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .live-clock .clock-date { color: #b7bdd2; }
+    .live-clock .clock-time { color: #fff; font-weight: 700; }
+
+    /* ---------- Hero ---------- */
+    .hero-section { background: radial-gradient(ellipse at 50% 0%, var(--hero-glow) 0%, var(--bg) 65%); }
+    .hero-copy { max-width: 700px; }
+    .eyebrow, .section-kicker { color: var(--primary-ink); font-weight: 800; font-size: .68rem; letter-spacing: 1.5px; }
+    .hero-copy h1 { font-weight: 800; letter-spacing: -2.3px; font-size: clamp(2.2rem, 5vw, 3.6rem); margin: 14px 0; }
+    .hero-copy h1 span { color: var(--primary); }
+    .hero-copy .lead { color: var(--muted); font-size: 1.05rem; }
+
+    /* ---------- Converter card ---------- */
+    .converter-shell { max-width: 850px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); margin-top: 38px; }
+    .converter-tabs { display: flex; gap: 8px; padding: 15px 24px; border-bottom: 1px solid var(--line); background: var(--surface-2); border-radius: 23px 23px 0 0; }
+    .converter-tab { border: 0; background: transparent; color: var(--muted); font-weight: 700; padding: 10px 16px; border-radius: 11px; }
+    .converter-tab:hover { color: var(--text); }
+    .converter-tab.active { color: var(--primary-ink); background: var(--primary-soft); }
+    .converter-panel { padding: 30px; }
+    .panel-title { font-size: 1.55rem; font-weight: 800; letter-spacing: -.7px; margin: 5px 0 0; }
+
+    .status-pill { display: inline-flex; align-items: center; gap: 7px; border-radius: 30px; padding: 7px 12px; font-size: .74rem; font-weight: 700; background: var(--ok-bg); color: var(--ok-ink); }
+    .status-pill .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok-dot); }
+    .status-pill[data-state="saved"] { background: var(--warn-bg); color: var(--warn-ink); }
+    .status-pill[data-state="saved"] .status-dot { background: var(--warn-dot); }
+    .status-pill[data-state="error"] { background: var(--err-bg); color: var(--err-ink); }
+    .status-pill[data-state="error"] .status-dot { background: var(--err-dot); }
+    .status-pill[data-state="loading"] .status-dot { background: var(--muted); animation: pulse 1s ease-in-out infinite; }
+
+    .form-label { color: var(--muted); font-size: .8rem; font-weight: 700; margin-bottom: 8px; }
+    .form-control, .form-select { background-color: var(--field-bg); border: 1px solid var(--line); border-radius: 12px; min-height: 49px; color: var(--text); font-weight: 600; }
+    .form-control:focus, .form-select:focus { background-color: var(--field-bg); color: var(--text); border-color: var(--primary); box-shadow: 0 0 0 3px var(--ring); }
+    .amount-input { font-size: 1.2rem; }
+    .form-select optgroup { font-weight: 700; }
+
+    .result-box { min-height: 49px; display: flex; align-items: center; padding: 8px 14px; border-radius: 12px; background: var(--result-bg); border: 1px solid var(--result-line); color: var(--primary-ink); font-size: 1.2rem; font-weight: 800; overflow-wrap: anywhere; }
+    .result-box.is-placeholder { color: var(--muted); font-size: 1rem; font-weight: 600; }
+
+    .swap-wrap { padding-bottom: 2px; }
+    .swap-btn { width: 45px; height: 45px; border-radius: 50%; border: 1px solid var(--result-line); background: var(--field-bg); color: var(--primary-ink); font-size: 1.1rem; transition: transform .2s, background-color .2s, color .2s; }
+    .swap-btn:hover { background: var(--btn-bg); color: #fff; transform: rotate(180deg); }
+
+    .btn-brand, .btn-ghost { border-radius: 10px; font-size: .85rem; font-weight: 700; padding: 9px 16px; white-space: nowrap; }
+    .btn-brand { background: var(--btn-bg); border: 1px solid var(--btn-bg); color: #fff; }
+    .btn-brand:hover, .btn-brand:focus-visible { background: var(--btn-bg-hover); border-color: var(--btn-bg-hover); color: #fff; }
+    .btn-ghost { background: transparent; border: 1px solid var(--line); color: var(--text); }
+    .btn-ghost:hover { background: var(--primary-soft); border-color: var(--result-line); color: var(--text); }
+    .btn-brand:disabled, .btn-ghost:disabled { opacity: .5; cursor: not-allowed; }
+
+    .result-summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 17px 18px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 15px; }
+    .rate-line { font-weight: 800; margin-top: 5px; overflow-wrap: anywhere; }
+    .updated-line, .small-note { color: var(--muted); font-size: .78rem; margin-top: 4px; }
+
+    /* ---------- Searchable country picker ---------- */
+    .combo { position: relative; }
+    .combo-input { padding-right: 44px; text-overflow: ellipsis; }
+    .combo-toggle { position: absolute; top: 0; right: 0; width: 44px; height: 49px; border: 0; background: transparent; color: var(--muted); border-radius: 0 12px 12px 0; }
+    .combo-list { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); max-height: 300px; overflow-y: auto; margin: 0; padding: 6px; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overscroll-behavior: contain; }
+    .combo-list[hidden] { display: none; }
+    .combo-group { padding: 10px 10px 4px; font-size: .74rem; font-weight: 800; color: var(--muted); }
+    .combo-option { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; cursor: pointer; }
+    .combo-option.is-active { background: var(--result-bg); }
+    .combo-option[aria-selected="true"] .combo-name { color: var(--primary-ink); }
+    .combo-text { flex: 1; min-width: 0; }
+    .combo-name { display: block; font-weight: 700; font-size: .92rem; overflow-wrap: anywhere; }
+    .combo-sub { display: block; font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; }
+    .combo-code { font-weight: 800; font-size: .78rem; color: var(--primary-ink); background: var(--primary-soft); padding: 3px 8px; border-radius: 7px; }
+    .combo-empty { padding: 14px 10px; color: var(--muted); font-size: .88rem; }
+
+    /* ---------- Features & history ---------- */
+    .feature-card { height: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 23px; }
+    .feature-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; font-size: 1.2rem; margin-bottom: 15px; }
+    .feature-icon.purple { background: #f0efff; color: #5a4dd9; }
+    .feature-icon.blue   { background: #eaf4ff; color: #2f78c9; }
+    .feature-icon.green  { background: #e9f8f0; color: #1f8559; }
+    :root[data-bs-theme="dark"] .feature-icon.purple { background: #302d56; color: #c2bcff; }
+    :root[data-bs-theme="dark"] .feature-icon.blue   { background: #1d3350; color: #9cc8f5; }
+    :root[data-bs-theme="dark"] .feature-icon.green  { background: #153a2a; color: #86dcb2; }
+    .feature-card h3 { font-size: 1rem; font-weight: 800; }
+    .feature-card p { color: var(--muted); font-size: .85rem; margin: 0; line-height: 1.6; }
+
+    .history-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 24px; }
+    .history-title { font-size: 1.2rem; font-weight: 800; margin: 5px 0 0; }
+    .history-item { display: flex; justify-content: space-between; gap: 15px; padding: 13px 0; border-top: 1px solid var(--line); font-size: .85rem; }
+    .history-item strong { display: block; overflow-wrap: anywhere; }
+    .history-item small { color: var(--muted); }
+    .history-value { font-weight: 800; color: var(--primary-ink); text-align: right; overflow-wrap: anywhere; }
+    .empty-history { color: var(--muted); font-size: .88rem; padding: 4px 0; }
+
+    /* ---------- Footer & toast ---------- */
+    .app-footer { background: #171b35; color: #b7bdd2; padding: 22px 0; font-size: .8rem; }
+    .app-footer a { color: #d9dcf2; }
+    .app-toast { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+
+    @keyframes pulse { 50% { opacity: .35; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { display: inline-block; animation: spin .8s linear infinite; }
+
+    @media (max-width: 767.98px) {
+      .converter-panel { padding: 22px 18px; }
+      .converter-shell { margin-top: 26px; }
+      .swap-wrap { padding: 8px 0; }
+      .swap-btn { transform: rotate(90deg); }
+      .swap-btn:hover { transform: rotate(270deg); }
+      .result-summary { align-items: flex-start; flex-direction: column; }
+      .hero-copy h1 { letter-spacing: -1.5px; }
+      .converter-tabs { padding: 12px; }
+      .converter-tab { flex: 1; padding: 10px 6px; font-size: .82rem; }
+      .combo-list { max-height: 260px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar app-nav" data-bs-theme="dark" aria-label="Main">
+    <div class="container py-2">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="#">
+        <span class="brand-mark" aria-hidden="true"><i class="bi bi-arrow-left-right"></i></span> Convertly
+      </a>
+      <div class="d-flex align-items-center gap-3 ms-auto">
+        <span class="nav-caption d-none d-lg-inline">Simple conversions. Smarter decisions.</span>
+        <time class="live-clock" id="liveClock"><i class="bi bi-clock" aria-hidden="true"></i><span class="clock-date d-none d-md-inline" id="clockDate"></span><span class="clock-time" id="clockTime"></span></time>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><i class="bi bi-moon-stars" id="themeIcon" aria-hidden="true"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero-section">
+      <div class="container py-5">
+        <div class="hero-copy text-center mx-auto">
+          <span class="eyebrow"><i class="bi bi-stars me-1" aria-hidden="true"></i> YOUR EVERYDAY CONVERSION TOOL</span>
+          <h1>Make every conversion <span>count.</span></h1>
+          <p class="lead">Convert currencies and everyday units in one clean, easy-to-use workspace.</p>
+        </div>
+
+        <noscript><p class="text-center text-danger fw-semibold mt-4">Convertly needs JavaScript to run. Please enable it and reload the page.</p></noscript>
+
+        <div class="converter-shell mx-auto">
+          <div class="converter-tabs" role="tablist" aria-label="Converter type">
+            <button class="converter-tab active" id="tab-currency" data-mode="currency" type="button" role="tab" aria-selected="true" aria-controls="currencyPanel"><i class="bi bi-currency-exchange me-2" aria-hidden="true"></i>Currency</button>
+            <button class="converter-tab" id="tab-unit" data-mode="unit" type="button" role="tab" aria-selected="false" aria-controls="unitPanel" tabindex="-1"><i class="bi bi-rulers me-2" aria-hidden="true"></i>Unit converter</button>
+          </div>
+
+          <!-- Currency -->
+          <section id="currencyPanel" class="converter-panel" role="tabpanel" aria-labelledby="tab-currency">
+            <div class="d-flex justify-content-between align-items-center gap-3 mb-4">
+              <div>
+                <div class="section-kicker">CURRENCY CONVERTER</div>
+                <h2 class="panel-title">Exchange currencies</h2>
+              </div>
+              <span class="status-pill" id="statusPill" data-state="loading"><span class="status-dot"></span><span id="statusText">Updating…</span></span>
+            </div>
+
+            <div class="row g-3 align-items-end">
+              <div class="col-md-5">
+                <label class="form-label" for="currencyAmount">Amount</label>
+                <input class="form-control amount-input" type="number" min="0" step="any" id="currencyAmount" value="1" inputmode="decimal" autocomplete="off">
+                <label class="form-label mt-3" for="fromCurrency">From country</label>
+                <div class="combo" id="fromCurrencyCombo">
+                  <input class="form-control combo-input" id="fromCurrency" type="text" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="fromCurrencyCombo-list" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search country or currency">
+                  <button class="combo-toggle" type="button" tabindex="-1" aria-label="Show list of countries"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                  <ul class="combo-list" id="fromCurrencyCombo-list" role="listbox" aria-label="From country" hidden></ul>
+                </div>
+              </div>
+              <div class="col-md-2 d-flex justify-content-center swap-wrap">
+                <button class="swap-btn" id="swapCurrency" type="button" aria-label="Swap currencies"><i class="bi bi-arrow-left-right" aria-hidden="true"></i></button>
+              </div>
+              <div class="col-md-5">
+                <label class="form-label" for="currencyResult">Converted amount</label>
+                <output class="result-box is-placeholder" id="currencyResult" for="currencyAmount fromCurrency toCurrency">—</output>
+                <label class="form-label mt-3" for="toCurrency">To country</label>
+                <div class="combo" id="toCurrencyCombo">
+                  <input class="form-control combo-input" id="toCurrency" type="text" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="toCurrencyCombo-list" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search country or currency">
+                  <button class="combo-toggle" type="button" tabindex="-1" aria-label="Show list of countries"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+                  <ul class="combo-list" id="toCurrencyCombo-list" role="listbox" aria-label="To country" hidden></ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+              <button class="btn btn-brand" id="saveCurrency" type="button" disabled><i class="bi bi-bookmark-plus me-1" aria-hidden="true"></i> Save to history</button>
+              <button class="btn btn-ghost" id="copyCurrency" type="button" disabled><i class="bi bi-clipboard me-1" aria-hidden="true"></i> Copy result</button>
+            </div>
+
+            <div class="result-summary mt-4">
+              <div>
+                <div class="section-kicker">EXCHANGE RATE</div>
+                <div class="rate-line" id="exchangeRate">Loading rate…</div>
+                <div class="updated-line" id="inverseRate"></div>
+                <div class="updated-line" id="rateUpdated">Fetching the latest rates…</div>
+              </div>
+              <button class="btn btn-ghost" id="refreshRates" type="button"><i class="bi bi-arrow-clockwise me-1" id="refreshIcon" aria-hidden="true"></i> Refresh rates</button>
+            </div>
+            <div class="small-note mt-3"><i class="bi bi-info-circle me-1" aria-hidden="true"></i> Rates are indicative and come from the public ExchangeRate-API open endpoint. Banks and card providers apply their own rates and fees.</div>
+          </section>
+
+          <!-- Units -->
+          <section id="unitPanel" class="converter-panel" role="tabpanel" aria-labelledby="tab-unit" hidden>
+            <div class="mb-4">
+              <div class="section-kicker">UNIT CONVERTER</div>
+              <h2 class="panel-title">Convert everyday units</h2>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="unitCategory">Category</label>
+              <select class="form-select" id="unitCategory"></select>
+            </div>
+            <div class="row g-3 align-items-end">
+              <div class="col-md-5">
+                <label class="form-label" for="unitAmount">Amount</label>
+                <input class="form-control amount-input" type="number" step="any" id="unitAmount" value="1" inputmode="decimal" autocomplete="off">
+                <label class="form-label mt-3" for="fromUnit">From</label>
+                <select class="form-select" id="fromUnit"></select>
+              </div>
+              <div class="col-md-2 d-flex justify-content-center swap-wrap">
+                <button class="swap-btn" id="swapUnit" type="button" aria-label="Swap units"><i class="bi bi-arrow-left-right" aria-hidden="true"></i></button>
+              </div>
+              <div class="col-md-5">
+                <label class="form-label" for="unitResult">Converted amount</label>
+                <output class="result-box is-placeholder" id="unitResult" for="unitAmount fromUnit toUnit">—</output>
+                <label class="form-label mt-3" for="toUnit">To</label>
+                <select class="form-select" id="toUnit"></select>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+              <button class="btn btn-brand" id="saveUnit" type="button" disabled><i class="bi bi-bookmark-plus me-1" aria-hidden="true"></i> Save to history</button>
+              <button class="btn btn-ghost" id="copyUnit" type="button" disabled><i class="bi bi-clipboard me-1" aria-hidden="true"></i> Copy result</button>
+            </div>
+
+            <div class="result-summary mt-4">
+              <div>
+                <div class="section-kicker">CONVERSION</div>
+                <div class="rate-line" id="unitEquation">—</div>
+                <div class="updated-line">Calculated instantly in your browser</div>
+              </div>
+              <span class="status-pill"><i class="bi bi-lightning-charge" aria-hidden="true"></i> Instant result</span>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="container pb-5">
+      <div class="row g-3">
+        <div class="col-md-4"><div class="feature-card"><div class="feature-icon purple"><i class="bi bi-globe2" aria-hidden="true"></i></div><h3>Currencies worldwide</h3><p>Search more than 200 countries and territories by name or currency, with the most popular listed first.</p></div></div>
+        <div class="col-md-4"><div class="feature-card"><div class="feature-icon blue"><i class="bi bi-calculator" aria-hidden="true"></i></div><h3>Everyday units</h3><p>Length, weight, temperature, volume, area, speed, time and data storage, all in one place.</p></div></div>
+        <div class="col-md-4"><div class="feature-card"><div class="feature-icon green"><i class="bi bi-phone" aria-hidden="true"></i></div><h3>Works on any screen</h3><p>Comfortable on a phone, tablet or desktop, in light or dark mode. Saved rates keep working offline.</p></div></div>
+      </div>
+
+      <div class="history-card mt-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div><div class="section-kicker">YOUR RECENT ACTIVITY</div><h2 class="history-title">Conversion history</h2></div>
+          <button class="btn btn-ghost btn-sm" id="clearHistory" type="button"><i class="bi bi-trash3 me-1" aria-hidden="true"></i> Clear history</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2">
+      <span>© <span id="year">2026</span> Convertly</span>
+      <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a>
+    </div>
+  </footer>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" aria-live="polite" aria-atomic="true">
+    <div id="appToast" class="toast app-toast">
+      <div class="toast-body d-flex justify-content-between align-items-center gap-3">
+        <span id="toastMessage"></span>
+        <button type="button" class="btn-close" id="toastClose" aria-label="Dismiss"></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+(() => {
+  "use strict";
+
+  /* ================= Configuration ================= */
+  const API_URL = "https://open.er-api.com/v6/latest/USD";   // one request returns every rate; cross rates are derived
+  const KEYS = { history: "convertlyHistory", theme: "convertlyTheme", rates: "convertlyRates", prefs: "convertlyPrefs" };
+  const RATE_TTL_MS = 60 * 60 * 1000;            // reuse saved rates for up to an hour
+  const MANUAL_REFRESH_MIN_MS = 5 * 60 * 1000;   // don't hammer the free API
+  const REQUEST_TIMEOUT_MS = 10000;
+  const HISTORY_LIMIT = 8;
+
+  // ISO 3166 country/territory code : ISO 4217 currency code. Full country names come from the browser's Intl data.
+  const COUNTRY_CURRENCY = (
+    "AF:AFN AL:ALL DZ:DZD AS:USD AD:EUR AO:AOA AI:XCD AG:XCD AR:ARS AM:AMD AW:AWG AU:AUD AT:EUR AZ:AZN " +
+    "BS:BSD BH:BHD BD:BDT BB:BBD BY:BYN BE:EUR BZ:BZD BJ:XOF BM:BMD BT:BTN BO:BOB BA:BAM BW:BWP BR:BRL " +
+    "VG:USD BN:BND BG:EUR BF:XOF BI:BIF KH:KHR CM:XAF CA:CAD CV:CVE KY:KYD CF:XAF TD:XAF CL:CLP CN:CNY " +
+    "CO:COP KM:KMF CG:XAF CD:CDF CK:NZD CR:CRC CI:XOF HR:EUR CU:CUP CW:ANG CY:EUR CZ:CZK DK:DKK DJ:DJF " +
+    "DM:XCD DO:DOP EC:USD EG:EGP SV:USD GQ:XAF ER:ERN EE:EUR SZ:SZL ET:ETB EU:EUR FK:FKP FO:DKK FJ:FJD " +
+    "FI:EUR FR:EUR GF:EUR PF:XPF GA:XAF GM:GMD GE:GEL DE:EUR GH:GHS GI:GIP GR:EUR GL:DKK GD:XCD GP:EUR " +
+    "GU:USD GT:GTQ GN:GNF GW:XOF GY:GYD HT:HTG HN:HNL HK:HKD HU:HUF IS:ISK IN:INR ID:IDR IR:IRR IQ:IQD " +
+    "IE:EUR IL:ILS IT:EUR JM:JMD JP:JPY JO:JOD KZ:KZT KE:KES KI:AUD XK:EUR KW:KWD KG:KGS LA:LAK LV:EUR " +
+    "LB:LBP LS:LSL LR:LRD LY:LYD LI:CHF LT:EUR LU:EUR MO:MOP MG:MGA MW:MWK MY:MYR MV:MVR ML:XOF MT:EUR " +
+    "MH:USD MQ:EUR MR:MRU MU:MUR MX:MXN FM:USD MD:MDL MC:EUR MN:MNT ME:EUR MS:XCD MA:MAD MZ:MZN MM:MMK " +
+    "NA:NAD NR:AUD NP:NPR NL:EUR NC:XPF NZ:NZD NI:NIO NE:XOF NG:NGN NU:NZD MK:MKD MP:USD NO:NOK OM:OMR " +
+    "PK:PKR PW:USD PS:ILS PA:PAB PG:PGK PY:PYG PE:PEN PH:PHP PL:PLN PT:EUR PR:USD QA:QAR RE:EUR RO:RON " +
+    "RU:RUB RW:RWF SH:SHP KN:XCD LC:XCD PM:EUR VC:XCD WS:WST SM:EUR ST:STN SA:SAR SN:XOF RS:RSD SC:SCR " +
+    "SL:SLE SG:SGD SX:ANG SK:EUR SI:EUR SB:SBD SO:SOS ZA:ZAR KR:KRW SS:SSP ES:EUR LK:LKR SD:SDG SR:SRD " +
+    "SE:SEK CH:CHF SY:SYP TW:TWD TJ:TJS TZ:TZS TH:THB TL:USD TG:XOF TK:NZD TO:TOP TT:TTD TN:TND TR:TRY " +
+    "TM:TMT TC:USD TV:AUD UG:UGX UA:UAH AE:AED GB:GBP US:USD UY:UYU UZ:UZS VU:VUV VA:EUR VE:VES VN:VND " +
+    "VI:USD WF:XPF YE:YER ZM:ZMW ZW:ZWG"
+  ).split(" ");
+  const POPULAR_COUNTRIES = ["US", "EU", "GB", "IN", "JP", "CN", "AU", "CA", "CH", "SG", "AE", "SA"];
+  // Extra search terms people commonly type.
+  const COUNTRY_ALIASES = {
+    US: "usa america", GB: "uk britain england scotland wales", AE: "uae emirates", KR: "korea", CZ: "czech republic",
+    MM: "burma", SZ: "swaziland", TR: "turkey", CI: "ivory coast", MK: "macedonia", CV: "cape verde", TL: "east timor",
+    NL: "holland", CD: "drc congo", CG: "congo", VA: "vatican holy see", PS: "palestine", EU: "eurozone europe",
+    HK: "hong kong", MO: "macao", FM: "micronesia", TW: "taiwan", RU: "russia", LA: "laos"
+  };
+
+  const UNITS = {
+    length: {
+      label: "Length", defaults: ["Kilometre", "Mile"],
+      factors: { "Nanometre": 1e-9, "Micrometre": 1e-6, "Millimetre": .001, "Centimetre": .01, "Metre": 1, "Kilometre": 1000,
+                 "Inch": .0254, "Foot": .3048, "Yard": .9144, "Mile": 1609.344, "Nautical mile": 1852 }
+    },
+    weight: {
+      label: "Weight", defaults: ["Kilogram", "Pound"],
+      factors: { "Microgram": 1e-9, "Milligram": 1e-6, "Gram": .001, "Kilogram": 1, "Tonne": 1000, "Carat": .0002,
+                 "Ounce": .028349523125, "Pound": .45359237, "Stone": 6.35029318,
+                 "Short ton (US)": 907.18474, "Long ton (UK)": 1016.0469088 }
+    },
+    temperature: {
+      label: "Temperature", defaults: ["Celsius", "Fahrenheit"],
+      units: ["Celsius", "Fahrenheit", "Kelvin"]
+    },
+    volume: {
+      label: "Volume", defaults: ["Litre", "US gallon"],
+      factors: { "Millilitre": .001, "Cubic centimetre": .001, "Litre": 1, "Cubic metre": 1000,
+                 "Teaspoon (US)": .00492892159375, "Tablespoon (US)": .01478676478125, "US fluid ounce": .0295735295625,
+                 "US cup": .2365882365, "US pint": .473176473, "US quart": .946352946, "US gallon": 3.785411784,
+                 "UK pint": .56826125, "UK gallon": 4.54609, "Cubic inch": .016387064, "Cubic foot": 28.316846592 }
+    },
+    area: {
+      label: "Area", defaults: ["Square metre", "Square foot"],
+      factors: { "Square centimetre": .0001, "Square metre": 1, "Hectare": 10000, "Square kilometre": 1e6,
+                 "Square inch": .00064516, "Square foot": .09290304, "Square yard": .83612736, "Acre": 4046.8564224,
+                 "Square mile": 2589988.110336 }
+    },
+    speed: {
+      label: "Speed", defaults: ["Kilometres/hour", "Miles/hour"],
+      factors: { "Metres/second": 1, "Kilometres/hour": 1 / 3.6, "Miles/hour": .44704, "Feet/second": .3048, "Knots": 1852 / 3600 }
+    },
+    time: {
+      label: "Time", defaults: ["Hour", "Minute"],
+      factors: { "Millisecond": .001, "Second": 1, "Minute": 60, "Hour": 3600, "Day": 86400, "Week": 604800, "Year (365 days)": 31536000 }
+    },
+    data: {
+      label: "Data storage", defaults: ["Gigabyte", "Megabyte"],
+      factors: { "Bit": .125, "Byte": 1, "Kilobyte": 1e3, "Megabyte": 1e6, "Gigabyte": 1e9, "Terabyte": 1e12, "Petabyte": 1e15,
+                 "Kibibyte": 1024, "Mebibyte": 1024 ** 2, "Gibibyte": 1024 ** 3, "Tebibyte": 1024 ** 4 }
+    }
+  };
+
+  /* ================= Helpers ================= */
+  const $ = id => document.getElementById(id);
+  const els = {};
+  [
+    "themeToggle", "themeIcon", "currencyPanel", "unitPanel", "statusPill", "statusText",
+    "currencyAmount", "swapCurrency", "currencyResult", "saveCurrency", "copyCurrency",
+    "exchangeRate", "inverseRate", "rateUpdated", "refreshRates", "refreshIcon",
+    "unitCategory", "unitAmount", "fromUnit", "toUnit", "swapUnit", "unitResult", "unitEquation", "saveUnit", "copyUnit",
+    "historyList", "clearHistory", "appToast", "toastMessage", "toastClose", "year"
+  ].forEach(id => { els[id] = $(id); });
+
+  // localStorage can throw (private mode, blocked storage, quota): never let that break the app.
+  const storage = {
+    read(key) { try { return localStorage.getItem(key); } catch { return null; } },
+    write(key, value) { try { localStorage.setItem(key, value); } catch { /* ignore */ } },
+    remove(key) { try { localStorage.removeItem(key); } catch { /* ignore */ } },
+    readJSON(key, fallback) {
+      const raw = this.read(key);
+      if (raw === null) return fallback;
+      try { return JSON.parse(raw); } catch { return fallback; }
+    },
+    writeJSON(key, value) { this.write(key, JSON.stringify(value)); }
+  };
+
+  function formatNumber(value, significant = 9) {
+    if (!Number.isFinite(value)) return "—";
+    if (value === 0) return "0";
+    const abs = Math.abs(value);
+    if (abs < 1e-6 || abs >= 1e15) {
+      return new Intl.NumberFormat(undefined, { notation: "scientific", maximumFractionDigits: 5 }).format(value);
+    }
+    // Keep ~`significant` digits without ever rounding the integer part, and strip float noise (0.1 + 0.2).
+    const digits = Math.min(20, Math.max(0, significant - 1 - Math.floor(Math.log10(abs))));
+    return new Intl.NumberFormat(undefined, { maximumFractionDigits: digits }).format(Number(value.toPrecision(12)));
+  }
+
+  function formatMoney(value, code) {
+    try {
+      const defaultDigits = new Intl.NumberFormat(undefined, { style: "currency", currency: code }).resolvedOptions().maximumFractionDigits;
+      const maxDigits = Math.abs(value) >= 1 || value === 0 ? Math.max(defaultDigits, 2) : Math.max(defaultDigits, 6);
+      return new Intl.NumberFormat(undefined, {
+        style: "currency", currency: code, minimumFractionDigits: defaultDigits, maximumFractionDigits: maxDigits
+      }).format(value);
+    } catch {
+      return `${formatNumber(value, 9)} ${code}`;
+    }
+  }
+
+  function formatDateTime(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(date);
+  }
+
+  let currencyDisplayNames = null;
+  try { currencyDisplayNames = new Intl.DisplayNames(undefined, { type: "currency" }); } catch { /* older browser: show codes only */ }
+  const currencyName = code => { try { return currencyDisplayNames?.of(code) || code; } catch { return code; } };
+
+  let regionDisplayNames = null;
+  try { regionDisplayNames = new Intl.DisplayNames(undefined, { type: "region" }); } catch { /* older browser: show codes only */ }
+  const regionName = iso => { try { return regionDisplayNames?.of(iso) || iso; } catch { return iso; } };
+  const normalize = text => String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+  const COUNTRY_ENTRIES = COUNTRY_CURRENCY.map(pair => {
+    const [iso, code] = pair.split(":");
+    const name = regionName(iso);
+    const currency = currencyName(code);
+    return {
+      iso, code, name, currency,
+      nameKey: normalize(name),
+      haystack: normalize(`${name} ${code} ${currency} ${COUNTRY_ALIASES[iso] || ""}`)
+    };
+  }).sort((x, y) => x.name.localeCompare(y.name));
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.cssText = "position:fixed;opacity:0;top:0;left:0";
+      document.body.append(area);
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch { /* ignore */ }
+      area.remove();
+      return ok;
+    }
+  }
+
+  let toastTimer;
+  function hideToast() { els.appToast.classList.remove("show"); }
+  function showToast(message) {
+    els.toastMessage.textContent = message;
+    els.appToast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 3500);
+  }
+
+  /* ================= Theme ================= */
+  function applyTheme(theme) {
+    const dark = theme === "dark";
+    document.documentElement.setAttribute("data-bs-theme", theme);
+    els.themeIcon.className = `bi bi-${dark ? "sun" : "moon-stars"}`;
+    els.themeToggle.setAttribute("aria-pressed", String(dark));
+    els.themeToggle.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+  }
+
+  /* ================= Tabs ================= */
+  const tabs = [...document.querySelectorAll(".converter-tab")];
+  function setMode(mode, moveFocus = false) {
+    tabs.forEach(tab => {
+      const active = tab.dataset.mode === mode;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-selected", String(active));
+      tab.tabIndex = active ? 0 : -1;
+      if (active && moveFocus) tab.focus();
+    });
+    els.currencyPanel.hidden = mode !== "currency";
+    els.unitPanel.hidden = mode !== "unit";
+  }
+
+  /* ================= Currency ================= */
+  const state = { rates: null, providerUpdatedAt: 0, fetchedAt: 0, status: "loading", loading: false };
+  const current = { currency: null, unit: null };   // the conversion currently on screen (null when invalid)
+  let prefs = storage.readJSON(KEYS.prefs, {});
+  if (!prefs || typeof prefs !== "object") prefs = {};
+
+  /* ----- Searchable country picker (ARIA combobox) ----- */
+  function createCombo(root, onPick) {
+    const input = root.querySelector(".combo-input");
+    const list = root.querySelector(".combo-list");
+    const toggle = root.querySelector(".combo-toggle");
+    let entries = [], selected = null, visible = [], active = -1, query = "";
+
+    const isOpen = () => !list.hidden;
+    const labelOf = entry => `${entry.name} — ${entry.code}`;
+    const syncInput = () => { input.value = selected ? labelOf(selected) : ""; };
+
+    function search(text) {
+      const tokens = normalize(text).split(/\s+/).filter(Boolean);
+      const q = tokens.join(" ");
+      return entries
+        .filter(entry => tokens.every(token => entry.haystack.includes(token)))
+        .map(entry => {
+          const code = entry.code.toLowerCase();
+          let rank = 2;
+          if (entry.nameKey.startsWith(q) || code === q) rank = 0;
+          else if (entry.nameKey.split(" ").some(word => word.startsWith(q)) || code.startsWith(q)) rank = 1;
+          return { entry, rank };
+        })
+        .sort((x, y) => x.rank - y.rank || x.entry.name.localeCompare(y.entry.name))
+        .map(item => item.entry);
+    }
+
+    function setActive(index, scroll = true) {
+      const previous = list.querySelector(".is-active");
+      if (previous) previous.classList.remove("is-active");
+      active = index;
+      const option = index >= 0 ? list.querySelector(`[data-index="${index}"]`) : null;
+      if (!option) { input.removeAttribute("aria-activedescendant"); return; }
+      option.classList.add("is-active");
+      input.setAttribute("aria-activedescendant", option.id);
+      if (!scroll) return;
+      const top = option.offsetTop, bottom = top + option.offsetHeight;
+      if (top < list.scrollTop) list.scrollTop = top - 4;
+      else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight + 4;
+    }
+
+    function render() {
+      list.replaceChildren();
+      visible = [];
+      const header = text => {
+        const item = document.createElement("li");
+        item.className = "combo-group";
+        item.setAttribute("role", "presentation");
+        item.textContent = text;
+        list.append(item);
+      };
+      const option = entry => {
+        const item = document.createElement("li");
+        item.className = "combo-option";
+        item.setAttribute("role", "option");
+        item.id = `${root.id}-opt-${visible.length}`;
+        item.dataset.index = String(visible.length);
+        item.setAttribute("aria-selected", String(entry === selected));
+        const text = document.createElement("span");
+        text.className = "combo-text";
+        const name = document.createElement("span");
+        name.className = "combo-name";
+        name.textContent = entry.name;
+        const sub = document.createElement("span");
+        sub.className = "combo-sub";
+        sub.textContent = entry.currency;
+        text.append(name, sub);
+        const code = document.createElement("span");
+        code.className = "combo-code";
+        code.textContent = entry.code;
+        item.append(text, code);
+        visible.push(entry);
+        list.append(item);
+      };
+
+      if (!query.trim()) {
+        const popular = POPULAR_COUNTRIES.map(iso => entries.find(entry => entry.iso === iso)).filter(Boolean);
+        if (popular.length) { header("Popular"); popular.forEach(option); }
+        header("All countries and territories");
+        entries.filter(entry => !popular.includes(entry)).forEach(option);
+      } else {
+        const matches = search(query);
+        if (matches.length) matches.forEach(option);
+        else {
+          const empty = document.createElement("li");
+          empty.className = "combo-empty";
+          empty.setAttribute("role", "presentation");
+          empty.textContent = "No matching country or currency.";
+          list.append(empty);
+        }
+      }
+
+      const chosen = query.trim() ? 0 : visible.indexOf(selected);
+      setActive(visible.length ? Math.max(chosen, 0) : -1, false);
+      const el = active >= 0 ? list.querySelector(`[data-index="${active}"]`) : null;
+      if (el && !query.trim()) list.scrollTop = Math.max(0, el.offsetTop - list.clientHeight / 2 + el.offsetHeight / 2);
+      else list.scrollTop = 0;
+    }
+
+    function open() {
+      query = "";
+      list.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+      render();
+    }
+    function close() {
+      list.hidden = true;
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
+      active = -1;
+      query = "";
+    }
+    function choose(entry) {
+      if (!entry) return;
+      selected = entry;
+      syncInput();
+      close();
+      if (onPick) onPick(entry);
+    }
+
+    input.addEventListener("focus", () => { if (!isOpen()) open(); input.select(); });
+    input.addEventListener("click", () => { if (!isOpen()) { open(); input.select(); } });
+    input.addEventListener("input", () => {
+      query = input.value;
+      if (!isOpen()) { list.hidden = false; input.setAttribute("aria-expanded", "true"); }
+      render();
+    });
+    input.addEventListener("blur", () => { close(); syncInput(); });
+    input.addEventListener("keydown", event => {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        if (!isOpen()) { open(); return; }
+        if (!visible.length) return;
+        const down = event.key === "ArrowDown";
+        setActive(active < 0 ? (down ? 0 : visible.length - 1) : (active + (down ? 1 : -1) + visible.length) % visible.length);
+      } else if (event.key === "Enter") {
+        if (isOpen() && active >= 0) { event.preventDefault(); choose(visible[active]); }
+      } else if (event.key === "Escape") {
+        if (isOpen()) { event.preventDefault(); close(); syncInput(); }
+      }
+    });
+    toggle.addEventListener("mousedown", event => event.preventDefault());
+    toggle.addEventListener("click", () => {
+      if (isOpen()) { close(); syncInput(); return; }
+      input.focus();
+      if (!isOpen()) open();
+      input.select();
+    });
+    list.addEventListener("mousedown", event => event.preventDefault());
+    list.addEventListener("click", event => {
+      const item = event.target.closest(".combo-option");
+      if (item) choose(visible[Number(item.dataset.index)]);
+    });
+    list.addEventListener("mousemove", event => {
+      const item = event.target.closest(".combo-option");
+      if (item && Number(item.dataset.index) !== active) setActive(Number(item.dataset.index), false);
+    });
+
+    return {
+      get code() { return selected ? selected.code : ""; },
+      get country() { return selected ? selected.iso : ""; },
+      setEntries(next) { entries = next; if (isOpen()) render(); },
+      select(iso) { selected = entries.find(entry => entry.iso === iso) || null; syncInput(); }
+    };
+  }
+
+  const savePrefsAndUpdate = () => { savePrefs(); updateCurrencyResult(); };
+  const fromCombo = createCombo($("fromCurrencyCombo"), savePrefsAndUpdate);
+  const toCombo = createCombo($("toCurrencyCombo"), savePrefsAndUpdate);
+
+  function availableEntries() {
+    return state.rates ? COUNTRY_ENTRIES.filter(entry => Number(state.rates[entry.code]) > 0) : COUNTRY_ENTRIES;
+  }
+
+  // Older versions saved a currency code (e.g. "USD"); newer ones save a country code (e.g. "US").
+  function countryFromPref(value, entries) {
+    if (typeof value !== "string") return null;
+    if (entries.some(entry => entry.iso === value)) return value;
+    const preferred = POPULAR_COUNTRIES.map(iso => entries.find(entry => entry.iso === iso && entry.code === value)).find(Boolean);
+    const match = preferred || entries.find(entry => entry.code === value);
+    return match ? match.iso : null;
+  }
+
+  function populateCurrencySelects() {
+    const entries = availableEntries();
+    if (!entries.length) return;
+    [[fromCombo, prefs.from, "US"], [toCombo, prefs.to, "IN"]].forEach(([combo, pref, fallback]) => {
+      combo.setEntries(entries);
+      const wanted = combo.country || pref;
+      const iso = [countryFromPref(wanted, entries), fallback, "EU"].find(candidate => candidate && entries.some(entry => entry.iso === candidate)) || entries[0].iso;
+      combo.select(iso);
+    });
+  }
+
+  function savePrefs() {
+    prefs = { from: fromCombo.country, to: toCombo.country };
+    storage.writeJSON(KEYS.prefs, prefs);
+  }
+
+  function getRate(from, to) {
+    if (!state.rates) return null;
+    const a = Number(state.rates[from]), b = Number(state.rates[to]);
+    return a > 0 && b > 0 ? b / a : null;
+  }
+
+  function renderStatus() {
+    const labels = { live: "Live rates", saved: "Saved rates", error: "Rates unavailable", loading: "Updating…" };
+    els.statusPill.dataset.state = state.status;
+    els.statusText.textContent = labels[state.status];
+    const when = formatDateTime(state.providerUpdatedAt);
+    let note;
+    if (state.status === "live") note = when ? `Rates last updated ${when}` : "Latest rates loaded";
+    else if (state.status === "saved") note = `Showing saved rates${when ? ` from ${when}` : ""}. Check your connection, then refresh.`;
+    else if (state.status === "error") note = "Couldn't load exchange rates. Check your connection, then select Refresh rates.";
+    else note = state.rates && when ? `Updating… (saved rates from ${when})` : "Fetching the latest rates…";
+    els.rateUpdated.textContent = note;
+  }
+
+  function setStatus(status) { state.status = status; renderStatus(); updateCurrencyResult(); }
+
+  function applyRates(record, status) {
+    const firstLoad = !state.rates;
+    state.rates = record.rates;
+    state.providerUpdatedAt = record.providerUpdatedAt;
+    state.fetchedAt = record.fetchedAt;
+    populateCurrencySelects();   // hide currencies the rate service doesn't support
+    if (firstLoad) savePrefs();
+    setStatus(status);
+  }
+
+  function readCachedRates() {
+    const record = storage.readJSON(KEYS.rates, null);
+    const valid = record && typeof record === "object" && record.rates && typeof record.rates === "object"
+      && Number(record.rates.USD) > 0 && Number.isFinite(record.fetchedAt);
+    return valid ? record : null;
+  }
+
+  function setRefreshBusy(busy) {
+    els.refreshRates.disabled = busy;
+    els.refreshIcon.classList.toggle("spin", busy);
+  }
+
+  async function fetchRates() {
+    if (state.loading) return false;
+    state.loading = true;
+    setRefreshBusy(true);
+    if (!state.rates) setStatus("loading"); else renderStatus();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    try {
+      const response = await fetch(API_URL, { signal: controller.signal });
+      if (!response.ok) throw new Error(`Rate service returned HTTP ${response.status}`);
+      const data = await response.json();
+      if (data.result !== "success" || !data.rates || typeof data.rates !== "object") {
+        throw new Error(data["error-type"] || "Unexpected response from the rate service");
+      }
+      const record = {
+        rates: data.rates,
+        providerUpdatedAt: data.time_last_update_unix ? data.time_last_update_unix * 1000 : Date.now(),
+        fetchedAt: Date.now()
+      };
+      storage.writeJSON(KEYS.rates, record);
+      applyRates(record, "live");
+      return true;
+    } catch (error) {
+      console.error("Exchange rate request failed:", error);
+      if (state.rates) {
+        setStatus("saved");
+        showToast("Couldn't refresh rates. Showing saved rates.");
+      } else {
+        setStatus("error");
+        showToast("Couldn't load exchange rates.");
+      }
+      return false;
+    } finally {
+      clearTimeout(timer);
+      state.loading = false;
+      setRefreshBusy(false);
+    }
+  }
+
+  function updateCurrencyResult() {
+    const from = fromCombo.code, to = toCombo.code;
+    const rate = getRate(from, to);
+
+    if (rate === null) {
+      els.exchangeRate.textContent = state.rates ? "Rate unavailable for this pair" : (state.status === "loading" ? "Loading rate…" : "Rate unavailable");
+      els.inverseRate.textContent = "";
+    } else {
+      els.exchangeRate.textContent = `1 ${from} = ${formatNumber(rate, 6)} ${to}`;
+      els.inverseRate.textContent = `1 ${to} = ${formatNumber(1 / rate, 6)} ${from}`;
+    }
+
+    const raw = els.currencyAmount.value.trim();
+    const amount = Number(raw);
+    let text, valid = false;
+    if (raw === "" || !Number.isFinite(amount) || amount < 0) text = "Enter a valid amount";
+    else if (rate === null) text = state.status === "loading" ? "Loading…" : "Rate unavailable";
+    else { text = formatMoney(amount * rate, to); valid = true; }
+
+    els.currencyResult.textContent = text;
+    els.currencyResult.classList.toggle("is-placeholder", !valid);
+    els.saveCurrency.disabled = els.copyCurrency.disabled = !valid;
+    current.currency = valid ? { type: "Currency", description: `${formatNumber(amount)} ${from} → ${to}`, result: text } : null;
+  }
+
+  /* ================= Units ================= */
+  const unitNames = category => UNITS[category].factors ? Object.keys(UNITS[category].factors) : UNITS[category].units;
+
+  function populateUnitCategories() {
+    els.unitCategory.replaceChildren(...Object.entries(UNITS).map(([key, { label }]) => new Option(label, key)));
+  }
+
+  function populateUnits() {
+    const category = els.unitCategory.value;
+    const names = unitNames(category);
+    const [defaultFrom, defaultTo] = UNITS[category].defaults;
+    els.fromUnit.replaceChildren(...names.map(name => new Option(name, name)));
+    els.toUnit.replaceChildren(...names.map(name => new Option(name, name)));
+    els.fromUnit.value = defaultFrom;
+    els.toUnit.value = defaultTo;
+    updateUnitResult();
+  }
+
+  const toCelsius = (value, unit) => unit === "Fahrenheit" ? (value - 32) * 5 / 9 : unit === "Kelvin" ? value - 273.15 : value;
+  const fromCelsius = (value, unit) => unit === "Fahrenheit" ? value * 9 / 5 + 32 : unit === "Kelvin" ? value + 273.15 : value;
+
+  function convertUnit(category, value, from, to) {
+    if (category === "temperature") {
+      const celsius = toCelsius(value, from);
+      if (celsius < -273.15 - 1e-9) return { error: "Below absolute zero" };
+      return { value: fromCelsius(celsius, to) };
+    }
+    const factors = UNITS[category].factors;
+    return { value: value * factors[from] / factors[to] };
+  }
+
+  function updateUnitResult() {
+    const category = els.unitCategory.value;
+    const from = els.fromUnit.value, to = els.toUnit.value;
+    const raw = els.unitAmount.value.trim();
+    const amount = Number(raw);
+    let text = "Enter a valid amount", equation = "—", valid = false;
+
+    if (raw !== "" && Number.isFinite(amount)) {
+      const outcome = convertUnit(category, amount, from, to);
+      if (outcome.error) { text = outcome.error; }
+      else {
+        valid = true;
+        text = formatNumber(outcome.value);
+        equation = `${formatNumber(amount)} ${from} = ${text} ${to}`;
+        current.unit = { type: "Unit", description: `${formatNumber(amount)} ${from} → ${to}`, result: `${text} ${to}` };
+      }
+    }
+    if (!valid) current.unit = null;
+
+    els.unitResult.textContent = text;
+    els.unitResult.classList.toggle("is-placeholder", !valid);
+    els.unitEquation.textContent = equation;
+    els.saveUnit.disabled = els.copyUnit.disabled = !valid;
+  }
+
+  /* ================= History ================= */
+  let historyItems = storage.readJSON(KEYS.history, []);
+  historyItems = (Array.isArray(historyItems) ? historyItems : [])
+    .filter(item => item && typeof item.description === "string" && typeof item.result === "string")
+    .slice(0, HISTORY_LIMIT);
+
+  function addHistory(entry) {
+    if (!entry) return;
+    const last = historyItems[0];
+    if (last && last.type === entry.type && last.description === entry.description && last.result === entry.result) {
+      showToast("Already saved.");
+      return;
+    }
+    historyItems = [{ ...entry, at: new Date().toISOString() }, ...historyItems].slice(0, HISTORY_LIMIT);
+    storage.writeJSON(KEYS.history, historyItems);
+    renderHistory();
+    showToast("Saved to history.");
+  }
+
+  function renderHistory() {
+    els.clearHistory.disabled = historyItems.length === 0;
+    if (!historyItems.length) {
+      els.historyList.innerHTML = '<p class="empty-history mb-0">No saved conversions yet. Select “Save to history” after converting.</p>';
+      return;
+    }
+    const list = document.createElement("ul");
+    list.className = "list-unstyled mb-0";
+    historyItems.forEach(item => {
+      const row = document.createElement("li");
+      row.className = "history-item";
+      const left = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = item.description;
+      const meta = document.createElement("small");
+      meta.textContent = [item.type, formatDateTime(item.at) || item.time || ""].filter(Boolean).join(" · ");
+      left.append(title, meta);
+      const value = document.createElement("div");
+      value.className = "history-value";
+      value.textContent = item.result;
+      row.append(left, value);
+      list.append(row);
+    });
+    els.historyList.replaceChildren(list);
+  }
+
+  /* ================= Events ================= */
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => setMode(tab.dataset.mode));
+    tab.addEventListener("keydown", event => {
+      const last = tabs.length - 1;
+      const target = { ArrowRight: index === last ? 0 : index + 1, ArrowLeft: index === 0 ? last : index - 1, Home: 0, End: last }[event.key];
+      if (target === undefined) return;
+      event.preventDefault();
+      setMode(tabs[target].dataset.mode, true);
+    });
+  });
+
+  els.themeToggle.addEventListener("click", () => {
+    const next = document.documentElement.getAttribute("data-bs-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    storage.write(KEYS.theme, next);
+  });
+
+  els.currencyAmount.addEventListener("input", updateCurrencyResult);
+  els.swapCurrency.addEventListener("click", () => {
+    const fromIso = fromCombo.country, toIso = toCombo.country;
+    fromCombo.select(toIso);
+    toCombo.select(fromIso);
+    savePrefsAndUpdate();
+  });
+  els.refreshRates.addEventListener("click", async () => {
+    if (state.rates && Date.now() - state.fetchedAt < MANUAL_REFRESH_MIN_MS) {
+      showToast("Rates are already up to date.");
+      return;
+    }
+    if (await fetchRates()) showToast("Rates updated.");
+  });
+  els.saveCurrency.addEventListener("click", () => addHistory(current.currency));
+  els.copyCurrency.addEventListener("click", async () => {
+    if (current.currency) showToast((await copyText(current.currency.result)) ? "Copied to clipboard." : "Couldn't copy. Select the result and copy it manually.");
+  });
+
+  els.unitCategory.addEventListener("change", populateUnits);
+  [els.fromUnit, els.toUnit].forEach(select => select.addEventListener("change", updateUnitResult));
+  els.unitAmount.addEventListener("input", updateUnitResult);
+  els.swapUnit.addEventListener("click", () => {
+    [els.fromUnit.value, els.toUnit.value] = [els.toUnit.value, els.fromUnit.value];
+    updateUnitResult();
+  });
+  els.saveUnit.addEventListener("click", () => addHistory(current.unit));
+  els.copyUnit.addEventListener("click", async () => {
+    if (current.unit) showToast((await copyText(current.unit.result)) ? "Copied to clipboard." : "Couldn't copy. Select the result and copy it manually.");
+  });
+
+  els.clearHistory.addEventListener("click", () => {
+    historyItems = [];
+    storage.remove(KEYS.history);
+    renderHistory();
+    showToast("History cleared.");
+  });
+  els.toastClose.addEventListener("click", hideToast);
+
+  /* ================= Live date & time ================= */
+  const clockEl = $("liveClock"), clockDate = $("clockDate"), clockTime = $("clockTime");
+  const dateFormat = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", second: "2-digit" });
+  let clockTimer;
+  function tickClock() {
+    const now = new Date();
+    clockDate.textContent = dateFormat.format(now);
+    clockTime.textContent = timeFormat.format(now);
+    clockEl.dateTime = now.toISOString();
+    clearTimeout(clockTimer);
+    clockTimer = setTimeout(tickClock, 1000 - (Date.now() % 1000));   // stay aligned to the real second
+  }
+  try { clockEl.title = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { /* ignore */ }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tickClock(); });
+
+  /* ================= Init ================= */
+  tickClock();
+  els.year.textContent = new Date().getFullYear();
+  applyTheme(document.documentElement.getAttribute("data-bs-theme") === "dark" ? "dark" : "light");
+  populateUnitCategories();
+  populateUnits();
+  populateCurrencySelects();
+  renderHistory();
+  renderStatus();
+  updateCurrencyResult();
+
+  const cached = readCachedRates();
+  if (cached) {
+    const fresh = Date.now() - cached.fetchedAt < RATE_TTL_MS;
+    applyRates(cached, fresh ? "live" : "saved");
+    if (!fresh) fetchRates();
+  } else {
+    fetchRates();
+  }
+})();
+  </script>
+</body>
+</html>
